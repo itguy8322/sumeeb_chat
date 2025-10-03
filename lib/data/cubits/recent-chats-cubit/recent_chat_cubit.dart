@@ -33,6 +33,9 @@ class RecentChatCubit extends Cubit<RecentChatState> {
 
   addChatToHistory(AppUser user, String message, String type) async {
     print("============= ADDING HISTORY =============");
+    print("============= MESSAGE TYPE =============");
+    print("============= $type =============");
+    print("============= MESSAGE TYPE =============");
     final recentChatUser = await isar.irecentChats.get(int.parse(user.id));
     if (recentChatUser != null) {
       print("User exists, updating message count");
@@ -40,6 +43,7 @@ class RecentChatCubit extends Cubit<RecentChatState> {
       recentChatUser.lastMessage = message;
       recentChatUser.date = DateTime.now().toString();
       recentChatUser.status = 'sent';
+      recentChatUser.type = type;
       await isar.writeTxn(() async {
         await isar.irecentChats.put(recentChatUser); // insert or update
         print("============= UPDATING HISTORY =============");
@@ -64,7 +68,7 @@ class RecentChatCubit extends Cubit<RecentChatState> {
   }
 
   updateChatToHistory(AppUser user, String message, String date) async {
-    print("============= ADDING HISTORY =============");
+    print("============= ADDING HISTORY TYPE::::: =============");
     final recentUser = await isar.irecentChats.get(int.parse(user.id));
     if (recentUser != null) {
       recentUser.name = user.name;

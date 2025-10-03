@@ -6,9 +6,11 @@ import 'package:sumeeb_chat/data/cubits/otp-verification-cubit/otp_verification_
 import 'package:sumeeb_chat/data/cubits/user-cubit/user_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/user-cubit/user_state.dart';
 import 'package:sumeeb_chat/pages/login/other_info_step.dart';
+import 'package:sumeeb_chat/services/stream_service.dart';
 
 class OtpVerificationPage extends StatelessWidget {
-  OtpVerificationPage({super.key});
+  final StreamService streamService;
+  OtpVerificationPage({super.key, required this.streamService});
   final otp = TextEditingController();
 
   @override
@@ -37,7 +39,8 @@ class OtpVerificationPage extends StatelessWidget {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => OtherInfoStep(),
+                            builder: (context) =>
+                                OtherInfoStep(streamService: streamService),
                           ),
                         );
                       }

@@ -9,7 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sumeeb_chat/data/cubits/chat-connection/chat_connection_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/contacts-cubit/contacts_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/recent-chats-cubit/recent_chat_cubit.dart';
+import 'package:sumeeb_chat/data/isar-models/app-settings/iapp_settings.dart';
 import 'package:sumeeb_chat/data/isar-models/irecent-chats/irecent_chats.dart';
+import 'package:sumeeb_chat/pages/settings/notifications/bloc/notification_cubit.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -28,7 +30,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   final dir = await getApplicationDocumentsDirectory();
   final isar = await Isar.open(
-    [IrecentChatsSchema], // only this one if you just update recent chats
+    [
+      IrecentChatsSchema,
+      IappSettingsSchema,
+    ], // only this one if you just update recent chats
     directory: dir.path,
     inspector: false,
   );
@@ -56,16 +61,21 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       );
     }
   });
+  final appSetting = await isar.iappSettings.where().findFirst();
+  final isNotificationEnabled = appSetting!.enableNotification ?? false;
+  if (isNotificationEnabled) {
+    AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: DateTime.now().millisecond.remainder(100000),
+        channelKey: 'basic_channel',
+        icon: 'resource://drawable/ic_stat_notify',
+        title: title,
+        body: body,
+      ),
+    );
+  }
+
   isar.close();
-  AwesomeNotifications().createNotification(
-    content: NotificationContent(
-      id: DateTime.now().millisecond.remainder(100000),
-      channelKey: 'basic_channel',
-      icon: 'resource://drawable/ic_stat_notify',
-      title: title,
-      body: body,
-    ),
-  );
   print("====== Background Push Received ======");
 }
 
@@ -77,6 +87,7 @@ class PushNotificationService {
   static void initialize(
     RecentChatCubit recentChatCubit,
     ContactsCubit contacts,
+    NotificationsPreferenceCubit notificationPref,
     ChatConnectionCubit connection,
     Isar isar,
     // UserDataCubit userDataCubit,
@@ -158,7 +169,8 @@ class PushNotificationService {
         print("Error in processing notification: $e");
       }
       print("############### NOTIFICATIOM ################");
-      if (!userState) {
+      final notificationEnabled = notificationPref.state;
+      if (!userState && notificationEnabled) {
         AwesomeNotifications().createNotification(
           content: NotificationContent(
             id: DateTime.now().millisecond.remainder(100000),

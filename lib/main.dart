@@ -109,11 +109,14 @@ void main() async {
   // }
   final recentChatCubit = RecentChatCubit(isar, firestoreRepo);
   final contacts = ContactsCubit(firestoreRepo, isar);
+  final notificationPref = NotificationsPreferenceCubit(isar)
+    ..loadNotificationPreference();
   final chatConnection = ChatConnectionCubit(firestoreRepo);
   final streamService = StreamService();
   PushNotificationService.initialize(
     recentChatCubit,
     contacts,
+    notificationPref,
     chatConnection,
     isar,
   );
@@ -128,7 +131,7 @@ void main() async {
         BlocProvider(create: (_) => ViewStoryCubit()),
         BlocProvider(create: (_) => UserCubit(firestoreRepo, fileUploadRepo)),
         BlocProvider(create: (_) => OtpVerificationCubit(auth)),
-        BlocProvider(create: (_) => NotificationsPreferenceCubit()),
+        BlocProvider(create: (_) => notificationPref),
         BlocProvider(
           create: (_) => StoryCubit(firestoreRepo, isar, fileUploadRepo),
         ),

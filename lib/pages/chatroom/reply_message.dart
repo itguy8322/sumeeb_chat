@@ -36,6 +36,7 @@ class ReplyMessage extends StatelessWidget {
                           width: 50,
                           height: 50,
                           replyTo['attachments'][0],
+                          fit: BoxFit.cover,
                         ),
                       )
                     : replyTo['type'] == 'video'

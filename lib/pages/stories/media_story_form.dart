@@ -12,6 +12,8 @@ import 'package:sumeeb_chat/data/cubits/story-cubit/story_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/story-cubit/story_state.dart';
 import 'package:sumeeb_chat/data/models/user/user_model.dart';
 import 'package:sumeeb_chat/pages/stories/generate_thumbnail.dart';
+import 'package:sumeeb_chat/widgets/custom_emoji_picker.dart';
+import 'package:sumeeb_chat/widgets/emoji_actions.dart';
 
 class MediaStoryForm extends StatefulWidget {
   final AppUser user;
@@ -25,23 +27,42 @@ class _MediaStoryFormState extends State<MediaStoryForm> {
   final ImagePicker _picker = ImagePicker();
   bool _showEmojiPicker = false;
   final TextEditingController _messageController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
 
   void _onEmojiSelected(Category? category, Emoji emoji) {
-    _messageController.text += emoji.emoji;
-    _messageController.selection = TextSelection.fromPosition(
-      TextPosition(offset: _messageController.text.length),
-    );
+    onEmojiSelected(category, emoji, _messageController);
+  }
+
+  void _onEmojiDeleted() {
+    onEmojiDeleted(_messageController);
   }
 
   void _toggleEmojiPicker() {
-    setState(() {
-      _showEmojiPicker = !_showEmojiPicker;
-    });
+    if (_showEmojiPicker) {
+      // Close emoji & show keyboard
+      setState(() => _showEmojiPicker = false);
+      FocusScope.of(context).requestFocus(_focusNode);
+    } else {
+      // Close keyboard & show emoji
+      FocusScope.of(context).unfocus();
+      Future.delayed(Duration(milliseconds: 100), () {
+        setState(() => _showEmojiPicker = true);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     context.read<StoryCubit>().reset();
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final isKeyboardVisible = keyboardHeight > 0;
+
+    // Close emoji if keyboard is shown
+    if (isKeyboardVisible && _showEmojiPicker) {
+      setState(() {
+        _showEmojiPicker = false;
+      });
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -275,16 +296,9 @@ class _MediaStoryFormState extends State<MediaStoryForm> {
               offstage: !_showEmojiPicker,
               child: SizedBox(
                 height: 260,
-                child: EmojiPicker(
+                child: CustomEmojiPicker(
                   onEmojiSelected: _onEmojiSelected,
-                  config: Config(
-                    emojiViewConfig: EmojiViewConfig(
-                      // backgroundColor: Theme.of(context).colorScheme.surface,
-                      columns: Platform.isAndroid ? 10 : 13,
-                      emojiSizeMax: Platform.isAndroid ? 32 : 28,
-                      // buttonMode: ButtonMode.NONE,
-                    ),
-                  ),
+                  onEmojiDeleted: _onEmojiDeleted,
                 ),
               ),
             ),
