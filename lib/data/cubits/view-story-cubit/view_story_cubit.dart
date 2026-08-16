@@ -16,4 +16,10 @@ class ViewStoryCubit extends Cubit<ViewStoryState> {
   onToggleShowViewers() {
     emit(state.copyWith(showViewers: !state.showViewers));
   }
+
+  showStoryOwner() async {
+    emit(state.copyWith(showStoryOwner: true));
+    await Future.delayed(Duration(seconds: 1));
+    emit(state.copyWith(showStoryOwner: false));
+  }
 }

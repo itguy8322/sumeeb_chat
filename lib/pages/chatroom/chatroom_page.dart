@@ -232,26 +232,30 @@ class _ChatroomPageState extends State<ChatroomPage> {
                                 : _messageController.text.trim(),
                             'image',
                           );
-                          await state.channel!.sendMessage(
-                            Message(
-                              text: _messageController.text,
-                              attachments: List.generate(
-                                files.length,
-                                (index) => Attachment(
-                                  type: 'image',
-                                  file: AttachmentFile(
-                                    path: files[index].path,
-                                    name: files[index].name,
-                                    size: files[index].size,
+                          try {
+                            await state.channel!.sendMessage(
+                              Message(
+                                text: _messageController.text,
+                                attachments: List.generate(
+                                  files.length,
+                                  (index) => Attachment(
+                                    type: 'image',
+                                    file: AttachmentFile(
+                                      path: files[index].path,
+                                      name: files[index].name,
+                                      size: files[index].size,
+                                    ),
                                   ),
                                 ),
+                                extraData: {
+                                  'sender_id': currentUser!.id,
+                                  'sender_name': currentUser.name,
+                                },
                               ),
-                              extraData: {
-                                'sender_id': currentUser!.id,
-                                'sender_name': currentUser.name,
-                              },
-                            ),
-                          );
+                            );
+                          } catch (e) {
+                            print("ERROR: $e");
+                          }
                         }
                       },
                     ),
@@ -292,26 +296,30 @@ class _ChatroomPageState extends State<ChatroomPage> {
                                 : _messageController.text.trim(),
                             'video',
                           );
-                          await state.channel!.sendMessage(
-                            Message(
-                              text: _messageController.text,
-                              attachments: List.generate(
-                                files.length,
-                                (index) => Attachment(
-                                  type: 'video',
-                                  file: AttachmentFile(
-                                    path: files[index].path,
-                                    name: files[index].name,
-                                    size: files[index].size,
+                          try {
+                            await state.channel!.sendMessage(
+                              Message(
+                                text: _messageController.text,
+                                attachments: List.generate(
+                                  files.length,
+                                  (index) => Attachment(
+                                    type: 'video',
+                                    file: AttachmentFile(
+                                      path: files[index].path,
+                                      name: files[index].name,
+                                      size: files[index].size,
+                                    ),
                                   ),
                                 ),
+                                extraData: {
+                                  'sender_id': currentUser!.id,
+                                  'sender_name': currentUser.name,
+                                },
                               ),
-                              extraData: {
-                                'sender_id': currentUser!.id,
-                                'sender_name': currentUser.name,
-                              },
-                            ),
-                          );
+                            );
+                          } catch (e) {
+                            print("ERROR: $e");
+                          }
                         }
                       },
                     ),
@@ -348,26 +356,30 @@ class _ChatroomPageState extends State<ChatroomPage> {
                                 : _messageController.text.trim(),
                             'file',
                           );
-                          await state.channel!.sendMessage(
-                            Message(
-                              text: _messageController.text,
-                              attachments: List.generate(
-                                files.length,
-                                (index) => Attachment(
-                                  type: 'file',
-                                  file: AttachmentFile(
-                                    path: files[index].path,
-                                    name: files[index].name,
-                                    size: files[index].size,
+                          try {
+                            await state.channel!.sendMessage(
+                              Message(
+                                text: _messageController.text,
+                                attachments: List.generate(
+                                  files.length,
+                                  (index) => Attachment(
+                                    type: 'file',
+                                    file: AttachmentFile(
+                                      path: files[index].path,
+                                      name: files[index].name,
+                                      size: files[index].size,
+                                    ),
                                   ),
                                 ),
+                                extraData: {
+                                  'sender_id': currentUser!.id,
+                                  'sender_name': currentUser.name,
+                                },
                               ),
-                              extraData: {
-                                'sender_id': currentUser!.id,
-                                'sender_name': currentUser.name,
-                              },
-                            ),
-                          );
+                            );
+                          } catch (e) {
+                            print("ERROR: $e");
+                          }
                         }
                       },
                     ),
@@ -869,23 +881,139 @@ class _ChatroomPageState extends State<ChatroomPage> {
                                           // if (replyMessage != null){
                                           //   context.read<ChatConnectionCubit>().addRepyMessage(message_id, replyMessage!);
                                           // }
-                                          final type = replyMessage
-                                              ?.attachments
-                                              .first
-                                              .type
-                                              ?.rawType;
+                                          String? type = '';
+                                          if (replyMessage != null) {
+                                            if (replyMessage!
+                                                .attachments
+                                                .isNotEmpty) {
+                                              type = replyMessage
+                                                  ?.attachments
+                                                  .first
+                                                  .type
+                                                  ?.rawType;
+                                            } else {
+                                              type = 'regular';
+                                            }
+                                          } else {
+                                            type = 'regular';
+                                          }
                                           context
                                               .read<RecentChatCubit>()
                                               .addChatToHistory(
                                                 other,
                                                 text.trim(),
-                                                type ?? 'regular',
+                                                type!,
                                               );
+                                          try {
+                                            await state.channel!.sendMessage(
+                                              Message(
+                                                // id: message_id,
+                                                text: text.trim(),
+
+                                                extraData: {
+                                                  'reply_to':
+                                                      replyMessage == null
+                                                      ? null
+                                                      : {
+                                                          'id':
+                                                              replyMessage!.id,
+                                                          'text': replyMessage!
+                                                              .text,
+                                                          'user': replyMessage!
+                                                              .user
+                                                              ?.name,
+                                                          'type': type,
+                                                          'attachments':
+                                                              type == 'image'
+                                                              ? List.generate(
+                                                                  replyMessage!
+                                                                      .attachments
+                                                                      .length,
+                                                                  (
+                                                                    index,
+                                                                  ) => replyMessage!
+                                                                      .attachments[index]
+                                                                      .imageUrl,
+                                                                )
+                                                              : List.generate(
+                                                                  replyMessage!
+                                                                      .attachments
+                                                                      .length,
+                                                                  (
+                                                                    index,
+                                                                  ) => replyMessage!
+                                                                      .attachments[index]
+                                                                      .assetUrl,
+                                                                ),
+                                                        },
+                                                  'sender_id': currentUser.id,
+                                                  'sender_name':
+                                                      currentUser.name,
+                                                },
+                                              ),
+                                            );
+                                          } catch (e) {
+                                            print("ERROR>>>>: $e");
+                                          }
+
+                                          _messageController.clear();
+                                          setState(() {
+                                            replyMessage = null;
+                                            isReplyMessage = false;
+                                            if (_showEmojiPicker) {
+                                              _showEmojiPicker = false;
+                                            }
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: Icon(
+                                        _isRecording ? Icons.stop : Icons.mic,
+                                        color: Colors.red,
+                                      ),
+                                      onPressed: () {
+                                        // Implement voice note recording and sending
+                                        _toggleRecord();
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: Icon(Icons.send),
+                                      onPressed: () async {
+                                        final text = _messageController.text
+                                            .trim();
+                                        if (text.isEmpty || other == null) {
+                                          return;
+                                        }
+
+                                        String? type = '';
+                                        if (replyMessage != null) {
+                                          if (replyMessage!
+                                              .attachments
+                                              .isNotEmpty) {
+                                            type = replyMessage
+                                                ?.attachments
+                                                .first
+                                                .type
+                                                ?.rawType;
+                                          } else {
+                                            type = 'regular';
+                                          }
+                                        } else {
+                                          type = 'regular';
+                                        }
+
+                                        context
+                                            .read<RecentChatCubit>()
+                                            .addChatToHistory(
+                                              other,
+                                              text,
+                                              type!,
+                                            );
+                                        try {
                                           await state.channel!.sendMessage(
                                             Message(
-                                              // id: message_id,
-                                              text: text.trim(),
-
+                                              text: text,
                                               extraData: {
                                                 'reply_to': replyMessage == null
                                                     ? null
@@ -925,90 +1053,9 @@ class _ChatroomPageState extends State<ChatroomPage> {
                                               },
                                             ),
                                           );
-                                          _messageController.clear();
-                                          setState(() {
-                                            replyMessage = null;
-                                            isReplyMessage = false;
-                                            if (_showEmojiPicker) {
-                                              _showEmojiPicker = false;
-                                            }
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: Icon(
-                                        _isRecording ? Icons.stop : Icons.mic,
-                                        color: Colors.red,
-                                      ),
-                                      onPressed: () {
-                                        // Implement voice note recording and sending
-                                        _toggleRecord();
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: Icon(Icons.send),
-                                      onPressed: () async {
-                                        final text = _messageController.text
-                                            .trim();
-                                        if (text.isEmpty || other == null) {
-                                          return;
+                                        } catch (e) {
+                                          print("ERROR<<<<: $e");
                                         }
-
-                                        final type = replyMessage
-                                            ?.attachments
-                                            .first
-                                            .type
-                                            ?.rawType;
-                                        context
-                                            .read<RecentChatCubit>()
-                                            .addChatToHistory(
-                                              other,
-                                              text,
-                                              type ?? 'regular',
-                                            );
-                                        await state.channel!.sendMessage(
-                                          Message(
-                                            text: text,
-                                            extraData: {
-                                              'reply_to': replyMessage == null
-                                                  ? null
-                                                  : {
-                                                      'id': replyMessage!.id,
-                                                      'text':
-                                                          replyMessage!.text,
-                                                      'user': replyMessage!
-                                                          .user
-                                                          ?.name,
-                                                      'type': type,
-                                                      'attachments':
-                                                          type == 'image'
-                                                          ? List.generate(
-                                                              replyMessage!
-                                                                  .attachments
-                                                                  .length,
-                                                              (
-                                                                index,
-                                                              ) => replyMessage!
-                                                                  .attachments[index]
-                                                                  .imageUrl,
-                                                            )
-                                                          : List.generate(
-                                                              replyMessage!
-                                                                  .attachments
-                                                                  .length,
-                                                              (
-                                                                index,
-                                                              ) => replyMessage!
-                                                                  .attachments[index]
-                                                                  .assetUrl,
-                                                            ),
-                                                    },
-                                              'sender_id': currentUser.id,
-                                              'sender_name': currentUser.name,
-                                            },
-                                          ),
-                                        );
                                         _messageController.clear();
                                         setState(() {
                                           replyMessage = null;

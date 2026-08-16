@@ -4,11 +4,10 @@ part 'iapp_settings.g.dart';
 
 @collection
 class IappSettings {
-  Id id; // auto increment ID
+  Id id = Isar.autoIncrement; // auto increment ID
   String? name;
   String? phone;
   String? profilePhoto;
   bool? darkMode;
   bool? enableNotification;
-  IappSettings({required this.id});
 }

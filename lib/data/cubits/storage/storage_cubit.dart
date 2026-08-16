@@ -11,7 +11,9 @@ class StorageCubit extends Cubit<StorageState> {
   final Isar isar;
   StorageCubit(this.isar) : super(StorageState.initial());
   void setNumber(String phone) async {
-    final appSettings = IappSettings(id: int.parse(phone))..phone = phone;
+    final appSettings = IappSettings()
+      ..phone = phone
+      ..enableNotification = true;
     await isar.writeTxn(() async {
       await isar.iappSettings.put(appSettings); // insert or update
       print("============= ADDING HISTORY =============");
@@ -20,18 +22,8 @@ class StorageCubit extends Cubit<StorageState> {
   }
 
   void setName(String id, String name) async {
-    final appSettings = IappSettings(id: int.parse(id))
-      ..name = name
-      ..phone = state.appSettings != null ? state.appSettings!.phone : id
-      ..profilePhoto = state.appSettings != null
-          ? state.appSettings!.profilePhoto
-          : ''
-      ..darkMode = state.appSettings != null
-          ? state.appSettings!.darkMode
-          : true
-      ..enableNotification = state.appSettings != null
-          ? state.appSettings!.enableNotification
-          : true;
+    final appSettings = await isar.iappSettings.where().findFirst();
+    appSettings!.name = name;
     await isar.writeTxn(() async {
       await isar.iappSettings.put(appSettings); // insert or update
       print("============= ADDING HISTORY =============");

@@ -152,6 +152,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                   currentUser: state.user!,
                                   width: 75,
                                   onSelected: (index) {
+                                    context
+                                        .read<SiderManagerCubit>()
+                                        .resetToDefaultPage();
                                     setState(() {
                                       selected = index;
                                     });
