@@ -40,7 +40,8 @@ class ReplyPreview extends StatelessWidget {
                                 child: Image.network(
                                   width: 50,
                                   height: 50,
-                                  replyMessage!.attachments[0].imageUrl!,
+                                  replyMessage.attachments[0].imageUrl!,
+                                  fit: BoxFit.fill,
                                 ),
                               )
                             : replyMessage.attachments[0].type!.rawType ==

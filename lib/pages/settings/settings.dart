@@ -11,6 +11,7 @@ import 'package:sumeeb_chat/data/cubits/user-cubit/user_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/user-cubit/user_state.dart';
 import 'package:sumeeb_chat/pages/chatroom/view_profile_photo.dart';
 import 'package:sumeeb_chat/pages/login/login_page.dart';
+import 'package:sumeeb_chat/services/stream_service.dart';
 // import 'package:flutter_bloc/flutter_bloc.dart';
 
 // import '../../data/blocs/authentication/authentication_bloc.dart';
@@ -21,7 +22,8 @@ import 'microphone-access/microphone_access_permission.dart';
 import 'notifications/notifications_section.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  final StreamService streamService;
+  const SettingsPage({super.key, required this.streamService});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class SettingsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 10),
-            AccountSection(),
+            AccountSection(streamService: streamService),
             DarkThemeSection(),
             SectionTitle('Permissions'),
             MicrophoneAccessPermission(),
@@ -100,7 +102,8 @@ class HapticsPermission extends StatelessWidget {
 }
 
 class AccountSection extends StatelessWidget {
-  const AccountSection({super.key});
+  final StreamService streamService;
+  const AccountSection({super.key, required this.streamService});
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +186,10 @@ class AccountSection extends StatelessWidget {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => LoginPage()),
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              LoginPage(streamService: streamService),
+                        ),
                       );
                     },
                   ),

@@ -65,6 +65,8 @@ dependencies:
       path: plugins/window_size
   record: ^6.1.1
   audioplayers: ^6.5.1
+  intl: ^0.20.2
+  characters: ^1.4.0
 
 dev_dependencies:
   flutter_test:

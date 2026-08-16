@@ -95,14 +95,20 @@ class _SplashScreenState extends State<SplashScreen> {
                     } else {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => LoginPage()),
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              LoginPage(streamService: widget.streamService),
+                        ),
                       );
                     }
                   } else {
                     print("NULLLLLLLLL");
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginPage()),
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            LoginPage(streamService: widget.streamService),
+                      ),
                     );
                   }
                 },
@@ -113,7 +119,10 @@ class _SplashScreenState extends State<SplashScreen> {
                   if (state is AuthInitial || state is AuthUnauthenticated) {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginPage()),
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            LoginPage(streamService: widget.streamService),
+                      ),
                     );
                   } else if (state is AuthAuthenticated) {
                     _ensureStreamConnected(state.user);
@@ -134,7 +143,9 @@ class _SplashScreenState extends State<SplashScreen> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => OtherInfoStep(),
+                          builder: (context) => OtherInfoStep(
+                            streamService: widget.streamService,
+                          ),
                         ),
                       );
                     }

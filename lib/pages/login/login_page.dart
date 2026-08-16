@@ -5,10 +5,12 @@ import 'package:sumeeb_chat/data/cubits/storage/storage_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/user-cubit/user_cubit.dart';
 import 'package:sumeeb_chat/pages/login/other_info_step.dart';
 import 'package:sumeeb_chat/pages/login/otp_verification_page.dart';
+import 'package:sumeeb_chat/services/stream_service.dart';
 import '../../data/cubits/auth_cubit.dart';
 
 class LoginPage extends StatelessWidget {
-  LoginPage({super.key});
+  final StreamService streamService;
+  LoginPage({super.key, required this.streamService});
 
   final _formKey = GlobalKey<FormState>();
   // final _nameC = TextEditingController();
@@ -28,7 +30,10 @@ class LoginPage extends StatelessWidget {
               if (state is AuthInitial || state is AuthUnauthenticated) {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage()),
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        LoginPage(streamService: streamService),
+                  ),
                 );
               } else if (state is AuthAuthenticated) {
                 context.read<StorageCubit>().setNumber(_phoneC.text.trim());
@@ -36,7 +41,10 @@ class LoginPage extends StatelessWidget {
                 print(state.user.profilePhoto);
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => OtherInfoStep()),
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        OtherInfoStep(streamService: streamService),
+                  ),
                 );
               }
             },

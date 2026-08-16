@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sumeeb_chat/data/cubits/contacts-cubit/contacts_cubit.dart';
 import 'package:sumeeb_chat/data/models/recent-chat/recent_chat.dart';
+import 'package:sumeeb_chat/widgets/timeago.dart';
 import '../data/models/user/user_model.dart';
+import 'package:intl/intl.dart';
 
 class RecentChatTile extends StatelessWidget {
   final RecentChatModel recentChat;
@@ -14,6 +18,12 @@ class RecentChatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print("MESSAGE COUNT: ${recentChat.messageCount}");
+    final contacts = context.read<ContactsCubit>().state.mappedContacts;
+    late final AppUser user;
+    if (contacts.containsKey(recentChat.user.id)) {
+      print("FOUND USER IN YOUR CONTACTS");
+      user = contacts[recentChat.user.id]!;
+    }
     return ListTile(
       leading: CircleAvatar(
         child: recentChat.user.profilePhoto != null
@@ -23,45 +33,49 @@ class RecentChatTile extends StatelessWidget {
                       child: Image.network(recentChat.user.profilePhoto!),
                     )
                   : Text(
-                      recentChat.user.name[0],
+                      user.disPlayName[0],
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.surface,
                       ),
                     )
             : Text(
-                recentChat.user.name[0],
+                user.disPlayName[0],
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.surface,
                   fontSize: 22,
                 ),
               ),
       ),
-      title: Text(
-        recentChat.user.disPlayName.isNotEmpty
-            ? recentChat.user.disPlayName
-            : recentChat.user.name,
-      ),
+      title: Text(user.disPlayName.isNotEmpty ? user.disPlayName : user.name),
       subtitle: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            recentChat.status == 'sent'
-                ? recentChat.type == 'photo'
-                      ? "✔ 🖼️ ${recentChat.message.isEmpty ? 'Photo' : recentChat.message}"
-                      : recentChat.type == 'video'
-                      ? "✔ 🎬 ${recentChat.message.isEmpty ? 'Video' : recentChat.message}"
-                      : recentChat.type == 'file'
-                      ? "✔ 📄 ${recentChat.message.isEmpty ? 'File' : recentChat.message}"
-                      : recentChat.type == 'audio'
-                      ? "✔ 🎙️ ${recentChat.message.isEmpty ? 'Voice note' : recentChat.message}"
-                      : "✔ ${recentChat.message}"
-                : recentChat.message,
+          SizedBox(
+            width: 200,
+            child: Text(
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontStyle: FontStyle.italic),
+              recentChat.status == 'sent'
+                  ? recentChat.type == 'image'
+                        ? "✔ 🖼️ ${recentChat.message.isEmpty ? 'Photo' : recentChat.message}"
+                        : recentChat.type == 'video'
+                        ? "✔ 🎬 ${recentChat.message.isEmpty ? 'Video' : recentChat.message}"
+                        : recentChat.type == 'file'
+                        ? "✔ 📄 ${recentChat.message.isEmpty ? 'File' : recentChat.message}"
+                        : recentChat.type == 'audio'
+                        ? "✔ 🎙️ ${recentChat.message.isEmpty ? 'Voice note' : recentChat.message}"
+                        : "✔ ${recentChat.message}"
+                  : recentChat.message,
+            ),
           ),
-          Text(recentChat.date.split('.')[0]),
+          Text(
+            formatMessageTime(recentChat.date),
+            style: TextStyle(fontSize: 11, color: Colors.grey[80]),
+          ),
         ],
       ),
       trailing: recentChat.status == 'sent'
-          ? SizedBox()
+          ? null
           : recentChat.messageCount != "0"
           ? Container(
               // padding: EdgeInsets.all(1),

@@ -17,9 +17,9 @@ class OtherInfoStep extends StatelessWidget {
   final photoUrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final ImagePicker _picker = ImagePicker();
-  final streamService = StreamService();
+  final StreamService streamService;
 
-  OtherInfoStep({super.key});
+  OtherInfoStep({super.key, required this.streamService});
 
   Future<void> _ensureStreamConnected(BuildContext context) async {
     final user = context.read<UserCubit>().state.user!;

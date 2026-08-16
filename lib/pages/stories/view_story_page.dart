@@ -10,11 +10,13 @@ import 'package:story_view/story_view.dart';
 import 'package:sumeeb_chat/data/cubits/contacts-cubit/contacts_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/sidebar-manager/sider_manager_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/story-cubit/story_cubit.dart';
+import 'package:sumeeb_chat/data/cubits/user-cubit/user_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/view-story-cubit/view_story_cubit.dart';
 import 'package:sumeeb_chat/data/cubits/view-story-cubit/view_story_state.dart';
 import 'package:sumeeb_chat/data/models/story-model/story_model.dart';
 import 'package:sumeeb_chat/data/models/user/user_model.dart';
 import 'package:sumeeb_chat/styles/story_colors.dart';
+import 'package:sumeeb_chat/widgets/timeago.dart';
 
 class ViewStoryPage extends StatelessWidget {
   final AppUser user;
@@ -28,10 +30,11 @@ class ViewStoryPage extends StatelessWidget {
   });
 
   final StoryController _controller = StoryController();
-
   @override
   Widget build(BuildContext context) {
     context.read<ViewStoryCubit>().reset();
+    context.read<ViewStoryCubit>().showStoryOwner();
+    final currentUser = context.read<UserCubit>().state.user!;
     return Scaffold(
       body: Stack(
         children: [
@@ -95,9 +98,16 @@ class ViewStoryPage extends StatelessWidget {
                   return IconButton(
                     onPressed: () {
                       _controller.pause();
+                      context.read<ViewStoryCubit>().showStoryOwner();
                       context.read<ViewStoryCubit>().onToggleShowViewers();
                     },
-                    icon: Text("${state.currentStory!.views!.length} Views"),
+                    icon: state.currentStory != null
+                        ? state.currentStory!.views != null
+                              ? Text(
+                                  "${state.currentStory!.views!.length} Views",
+                                )
+                              : Text("0 Views")
+                        : Text("0 Views"),
                   );
                 },
               ),
@@ -115,7 +125,9 @@ class ViewStoryPage extends StatelessWidget {
               return Positioned(
                 bottom: 0,
                 child: Container(
-                  width: MediaQuery.of(context).size.width,
+                  width: Platform.isWindows
+                      ? MediaQuery.of(context).size.width * 0.54
+                      : MediaQuery.of(context).size.width,
                   height: MediaQuery.of(context).size.height * 0.5,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -199,6 +211,75 @@ class ViewStoryPage extends StatelessWidget {
                   ),
                 ),
               );
+            },
+          ),
+          BlocBuilder<ViewStoryCubit, ViewStoryState>(
+            builder: (context, state) {
+              final story = state.currentStory;
+              if (state.showStoryOwner) {
+                return Container(
+                  padding: EdgeInsets.all(8.0),
+                  color: const Color.fromARGB(96, 0, 0, 0),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      child: user.profilePhoto != null
+                          ? user.profilePhoto!.isNotEmpty
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(70),
+                                    child: Image.network(user.profilePhoto!),
+                                  )
+                                : Text(
+                                    user.disPlayName.isNotEmpty
+                                        ? user.disPlayName[0]
+                                        : user.name[0],
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.surface,
+                                      fontSize: 22,
+                                    ),
+                                  )
+                          : Text(
+                              user.disPlayName.isNotEmpty
+                                  ? user.disPlayName[0]
+                                  : user.name[0],
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.surface,
+                                fontSize: 22,
+                              ),
+                            ),
+                    ),
+                    title: Text(
+                      user.id == currentUser.id
+                          ? "You"
+                          : user.disPlayName.isNotEmpty
+                          ? user.disPlayName
+                          : user.name,
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          user.phone ?? "",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          story != null
+                              ? formatMessageTime(story.createdAt)
+                              : 'No date',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[80],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              } else {
+                return SizedBox();
+              }
             },
           ),
         ],

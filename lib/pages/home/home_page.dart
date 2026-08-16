@@ -138,7 +138,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                     // Replace with your actual screen for index 2
                                     return StoriesPage();
                                   } else {
-                                    return SettingsPage();
+                                    return SettingsPage(
+                                      streamService: widget.streamService,
+                                    );
                                   }
                                 },
                               ),
@@ -150,6 +152,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                   currentUser: state.user!,
                                   width: 75,
                                   onSelected: (index) {
+                                    context
+                                        .read<SiderManagerCubit>()
+                                        .resetToDefaultPage();
                                     setState(() {
                                       selected = index;
                                     });
@@ -219,7 +224,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           // Replace with your actual screen for index 2
                           return StoriesPage();
                         } else {
-                          return SettingsPage();
+                          return SettingsPage(
+                            streamService: widget.streamService,
+                          );
                         }
                       },
                     ),

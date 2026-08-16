@@ -103,11 +103,10 @@ IappSettings _iappSettingsDeserialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  final object = IappSettings(
-    id: id,
-  );
+  final object = IappSettings();
   object.darkMode = reader.readBoolOrNull(offsets[0]);
   object.enableNotification = reader.readBoolOrNull(offsets[1]);
+  object.id = id;
   object.name = reader.readStringOrNull(offsets[2]);
   object.phone = reader.readStringOrNull(offsets[3]);
   object.profilePhoto = reader.readStringOrNull(offsets[4]);

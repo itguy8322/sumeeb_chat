@@ -36,6 +36,7 @@ class ReplyMessage extends StatelessWidget {
                           width: 50,
                           height: 50,
                           replyTo['attachments'][0],
+                          fit: BoxFit.cover,
                         ),
                       )
                     : replyTo['type'] == 'video'
@@ -68,11 +69,21 @@ class ReplyMessage extends StatelessWidget {
                           "+${replyTo["user"].toString()}",
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple,
+                  color: "${replyTo["user"]}" == currentUser.id
+                      ? Colors.purple
+                      : const Color.fromARGB(255, 7, 108, 10),
                 ),
               ),
               Text(
-                replyTo["text"].isNotEmpty ? replyTo["text"] : '[Attachment]',
+                replyTo["text"].isNotEmpty
+                    ? replyTo["text"]
+                    : replyTo['type'] == 'image'
+                    ? 'Photo'
+                    : replyTo['type'] == 'audio'
+                    ? 'Voice note'
+                    : replyTo['type'] == 'video'
+                    ? 'Video'
+                    : 'File',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
